@@ -2,6 +2,8 @@ use std::fs::File;
 use std::io::prelude::*;
 use std::collections::HashSet;
 
+const NEW_LINE : u8 = 10;
+
 /*
     Read a file given by a filename and parse it to a vector of
     whatever we need given a line_transform function
@@ -26,7 +28,7 @@ fn get_input<T>(filename : &str, line_transform : fn(String) -> T) -> Vec<T> {
                 }
 
                 for b in buf.iter() {
-                    if *b == 10 {
+                    if *b == NEW_LINE {
                         let s = String::from_utf8(vec_one_line.clone()).unwrap();
                         vec_one_line.clear();
                         ret.push(line_transform(s));
