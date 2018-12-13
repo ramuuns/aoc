@@ -58,7 +58,7 @@ struct Cart {
 }
 
 impl Cart {
-    fn new(dirx : i8, diry: i8) -> Cart {
+    fn new( dirx : i8, diry: i8) -> Cart {
         Cart {
             dirx,diry,state: 0
         }
@@ -68,7 +68,7 @@ impl Cart {
         if self.state == 0 {
             self.state = 1;
             if self.dirx == 0 {
-                if self.diry = 1 {
+                if self.diry == 1 {
                     self.dirx = 1;
                 } else {
                     self.dirx = -1;
@@ -85,7 +85,7 @@ impl Cart {
         } else if self.state == 2 {
             self.state = 0;
             if self.dirx == 0 {
-                if self.diry = 1 {
+                if self.diry == 1 {
                     self.dirx = -1;
                 } else {
                     self.dirx = 1;
@@ -106,10 +106,10 @@ impl Cart {
 }
 
 fn main () {
-    let input = get_input("input-12", |s| s );
+    let input = get_input("input-13", |s| s );
 
     let mut grid : Vec<Vec<char>> = Vec::new();
-    let mut carts : BTreeMap<(usize,usize),Cart> = BTreeSet::new();
+    let mut carts : BTreeMap<(usize,usize),Cart> = BTreeMap::new();
 
     let mut y : usize = 0;
 
@@ -138,14 +138,70 @@ fn main () {
         y += 1;
     }
 
-    let mut tick = 0;
     let mut crashx = 0;
     let mut crashy = 0;
 
     loop {
-        let mut newcarts : BTreeMap<(usize,usize),Cart> = BTreeSet::new();
-
-        tick+=1;
+        let mut newcarts : BTreeMap<(usize,usize),Cart> = BTreeMap::new();
+        let mut did_crash = false;
+        for ((yy,xx), mut c) in carts {
+            if newcarts.contains_key(&(yy,xx)) {
+                did_crash = true;
+                crashx = xx;
+                crashy = yy;
+                break;
+            }
+            let x = (xx as isize + c.dirx as isize) as usize;
+            let y = (yy as isize + c.diry as isize) as usize;
+            if newcarts.contains_key(&(y,x)) {
+                did_crash = true;
+                crashx = x;
+                crashy = y;
+                break;
+            }
+            let g = grid[y][x];
+            if g == '/' {
+                if c.dirx == 0 {
+                    if c.diry == 1 {
+                        c.dirx = -1;
+                    } else {
+                        c.dirx = 1;
+                    }
+                    c.diry = 0;
+                } else {
+                    if c.dirx == 1 {
+                        c.diry = -1;
+                    } else {
+                        c.diry = 1;
+                    }
+                    c.dirx = 0;
+                }
+            } else if g == '\\' {
+                if c.dirx == 0 {
+                    if c.diry == 1 {
+                        c.dirx = 1;
+                    } else {
+                        c.dirx = -1;
+                    }
+                    c.diry = 0;
+                } else {
+                    
+                    if c.dirx == 1 {
+                        c.diry = 1;
+                    } else {
+                        c.diry = -1;
+                    }
+                    c.dirx = 0;
+                }
+            } else if g == '+' {
+                c.intersection();
+            }
+            newcarts.insert((y,x),c);
+        }
+        if did_crash {
+            break;
+        }
+        carts = newcarts;
     }
     
     println!("crash: {},{}", crashx,crashy);
