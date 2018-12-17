@@ -52,7 +52,17 @@ fn get_input<T>(filename : &str, line_transform : fn(String) -> T) -> Vec<T> {
 
 }
 
+fn print_state(clay : HashSet<(usize,usize)>, water: HashSet<(usize,usize)>, minx: usize, miny :usize, maxx :usize, maxy: usize ) {
+    for y in miny..=maxy {
+        for x in minx..=maxx {
+            let c = if clay.contains(&(y,x)) { '#' } else if water.contains(&(y,x)) { '~' } else { '.' };
+            print!("{}",c);
+        }
+        println!("");
+    }
 
+    println!("");
+}
 
 fn main () {
     let input = get_input("input-17", |s| s );
@@ -63,9 +73,8 @@ fn main () {
     let mut minx = 1000000usize;
     let mut maxx = 0usize;
 
-
     for line in input {
-        println!("parsing line: {}", line);
+        //println!("parsing line: {}", line);
         let parts : Vec<&str> = line.split(", ").collect();
         let mut x;
         let mut y;
@@ -107,6 +116,186 @@ fn main () {
             }
         }
     }
+
+    let mut water_set : HashSet<(usize,usize)> = HashSet::new();
+
+    let mut water_stack : Vec<(usize,usize)> = Vec::new();
+
+    water_stack.push((0,500));
+    
+    let mut need_to_pop_because_maxy = false;
+
+    let mut iterations = 0;
+
+    let mut ws_minx = 100000usize;
+    let mut ws_maxx = 0usize;
+    let mut ws_miny = 100000usize;
+    let mut ws_maxy = 0usize;
+    
+    loop {
+        /*
+        if water_set.len() > 0 {
+        //    if iterations > 1000 && (iterations %100 == 99 || iterations %100 == 98 || iterations %100 == 97) {
+                println!("iter: {}", iterations);
+                print_state(clay.clone(), water_set.clone(),ws_minx-1,ws_miny-1,ws_maxx+1,ws_maxy+1);
+                let mut cstack = water_stack.clone();
+                print!("stack: ");
+                for i in 0..4 {
+                    if let Some((x,y)) = cstack.pop() {
+                        print!("{},{} ",x,y);
+                    }
+                }
+                println!("");
+        //    }
+        }
+        iterations += 1;
+        if iterations > 5000 {
+            break;
+        }*/
+        let mut done = false;
+        if need_to_pop_because_maxy {
+            loop {
+                let (y,x) = water_stack.pop().unwrap();
+                if y < miny {
+                    done = true;
+                    break;
+                }
+                if y+1 <= maxy && !clay.contains(&(y+1,x)) && ! water_set.contains(&(y+1,x)) {
+                    water_stack.push((y,x));
+                    need_to_pop_because_maxy = false;
+                    break;
+                }
+            }
+        }
+        if done {
+            break;
+        }
+
+        let clone = water_stack.clone();
+        let (y,x) = clone.last().unwrap();
+        if clay.contains(&(y+1,*x)) || water_set.contains(&(y+1,*x)) {
+            let mut did_overflow = false;
+            if water_set.contains(&(y+1,*x)) {
+                //check for overflow
+                let mut x1 = *x;
+                loop {
+                    x1 -= 1;
+                    if clay.contains(&(*y,x1)) {
+                        break;
+                    }
+                    if !clay.contains(&(y+1, x1)) && !water_set.contains(&(y+1,x1)) {
+                        did_overflow = true;
+                        break;
+                    }
+                }
+                if did_overflow {
+                    need_to_pop_because_maxy = true;
+                    continue;
+                }
+                x1 = *x;
+                loop {
+                    x1 += 1;
+                    if clay.contains(&(*y,x1)) {
+                        break;
+                    }
+                    if !clay.contains(&(y+1, x1)) && !water_set.contains(&(y+1,x1)) {
+                        did_overflow = true;
+                        break;
+                    }
+                }
+                if did_overflow {
+                    need_to_pop_because_maxy = true;
+                    continue;
+                }
+                
+            }
+
+            loop {
+                let (y,x) = water_stack.pop().unwrap();
+                let mut x1 = x;
+                
+                loop {
+                    x1 -= 1;
+                    if clay.contains(&(y,x1)) {
+                        break;
+                    }
+                    water_set.insert((y,x1));
+                    if y < ws_miny {
+                        ws_miny = y;
+                    }
+                    if y > ws_maxy {
+                        ws_maxy = y;
+                    }
+                    if x1 < ws_minx {
+                        ws_minx = x1;
+                    }
+                    if x1 > ws_maxx {
+                        ws_maxx = x1;
+                    }
+                    if !clay.contains(&(y+1, x1)) && !water_set.contains(&(y+1,x1)) {
+                        water_stack.push((y,x1));
+                        did_overflow = true;
+                        break;
+                    }
+                }
+                x1 = x;
+                loop {
+                    x1 += 1;
+                    if clay.contains(&(y,x1)) {
+                        break;
+                    }
+                    water_set.insert((y,x1));
+                    if y < ws_miny {
+                        ws_miny = y;
+                    }
+                    if y > ws_maxy {
+                        ws_maxy = y;
+                    }
+                    if x1 < ws_minx {
+                        ws_minx = x1;
+                    }
+                    if x1 > ws_maxx {
+                        ws_maxx = x1;
+                    }
+                    if !clay.contains(&(y+1, x1)) && !water_set.contains(&(y+1,x1)) {
+                        water_stack.push((y,x1));
+                        did_overflow = true;
+                        break;
+                    }
+                }
+
+                if did_overflow { 
+                    break;
+                }
+            }
+        } else {
+            water_stack.push((y+1,*x));
+            if y+1 >= miny {
+                if y+1 <= maxy {
+                    water_set.insert((y+1,*x));
+                    if y+1 < ws_miny {
+                        ws_miny = y+1;
+                    }
+                    if y+1 > ws_maxy {
+                        ws_maxy = y+1;
+                    }
+                    if *x < ws_minx {
+                        ws_minx = *x;
+                    }
+                    if *x > ws_maxx {
+                        ws_maxx = *x;
+                    }
+                } else {
+                    need_to_pop_because_maxy = true;
+                    continue;
+                }
+            } else {
+                //meh
+            }
+        }
+    }
+
+    println!("water set size: {}", water_set.len());
 
     println!("minx, maxx:  {},{}", minx,maxx);
     println!("miny, maxy:  {},{}", miny,maxy);
