@@ -1,11 +1,11 @@
 package main
 
 import (
-    "fmt"
-    "io/ioutil"
-    "strings"
-	"strconv"
+	"fmt"
+	"io/ioutil"
 	"regexp"
+	"strconv"
+	"strings"
 )
 
 type Point struct {
@@ -15,7 +15,7 @@ type Point struct {
 }
 
 type Moon struct {
-	id int
+	id  int
 	pos Point
 	vel Point
 }
@@ -27,7 +27,7 @@ func Abs(n int) int {
 	return n
 }
 
-func (m *Moon)updateVel(moons []Moon) {
+func (m *Moon) updateVel(moons []Moon) {
 	for _, other := range moons {
 		if m.id == other.id {
 			continue
@@ -50,26 +50,26 @@ func (m *Moon)updateVel(moons []Moon) {
 	}
 }
 
-func (m *Moon)updatePos() {
+func (m *Moon) updatePos() {
 	m.pos.x += m.vel.x
 	m.pos.y += m.vel.y
 	m.pos.z += m.vel.z
 }
 
-func (m Moon)energy() int {
+func (m Moon) energy() int {
 	potential := Abs(m.pos.x) + Abs(m.pos.y) + Abs(m.pos.z)
 	kinetic := Abs(m.vel.x) + Abs(m.vel.y) + Abs(m.vel.z)
 	return potential * kinetic
 }
 
 func main() {
-    input, err := ioutil.ReadFile("input-12")
-    if err != nil {
-        fmt.Println(err)
-        return
-    }
-    input_as_str := string(input)
-    lines := strings.Split(input_as_str, "\n")
+	input, err := ioutil.ReadFile("input-12")
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	input_as_str := string(input)
+	lines := strings.Split(input_as_str, "\n")
 	moons := make([]Moon, 4)
 	input_cleanup := regexp.MustCompile("[^0-9,-]")
 	for i, line := range lines {
@@ -77,7 +77,7 @@ func main() {
 			continue
 		}
 		line = input_cleanup.ReplaceAllString(line, "")
-		points_as_str := strings.Split(line,",")
+		points_as_str := strings.Split(line, ",")
 		moons[i].pos.x, _ = strconv.Atoi(points_as_str[0])
 		moons[i].pos.y, _ = strconv.Atoi(points_as_str[1])
 		moons[i].pos.z, _ = strconv.Atoi(points_as_str[2])
@@ -89,8 +89,8 @@ func main() {
 			moons[k].updateVel(moons)
 		}
 		for k, _ := range moons {
-            moons[k].updatePos()
-        }
+			moons[k].updatePos()
+		}
 	}
 
 	var total_energy int
