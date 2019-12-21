@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-//	"gopkg.in/karalabe/cookiejar.v1/collections/deque"
+	//	"gopkg.in/karalabe/cookiejar.v1/collections/deque"
 	"io/ioutil"
 	"strconv"
 	"strings"
@@ -200,24 +200,24 @@ func main() {
 	x := 0
 	y := 0
 	max_x := 0
-	grid := make([][]int,1)
-	maybe_cross := make([]Point,0);
+	grid := make([][]int, 1)
+	maybe_cross := make([]Point, 0)
 	path_ch := int('#')
 	for {
 		ch, cont := p.run_until_output(0)
 		if !cont {
 			break
 		}
-		fmt.Printf("%c", ch);
-		grid[y] = append(grid[y],ch)
+		fmt.Printf("%c", ch)
+		grid[y] = append(grid[y], ch)
 		if ch == path_ch && y > 0 && x > 0 {
 			if grid[y][x-1] == path_ch && grid[y-1][x] == path_ch {
-				maybe_cross = append(maybe_cross,Point{x,y})
+				maybe_cross = append(maybe_cross, Point{x, y})
 			}
 		}
-		x++;
+		x++
 		if ch == 10 {
-			grid = append(grid, make([]int,0))
+			grid = append(grid, make([]int, 0))
 			y++
 			if x > max_x {
 				max_x = x
@@ -232,7 +232,7 @@ func main() {
 	fmt.Println(max_x, max_y)
 	sum := 0
 	for _, p := range maybe_cross {
-			fmt.Println(p)
+		fmt.Println(p)
 		if p.y < max_y && p.x < max_x {
 			if p.y == 38 {
 				continue
