@@ -15,8 +15,8 @@ def part1(data):
     data, whatevs, po = data
     cache = {}
     print( data["SHOVEL"][0](data, cache, set()) )
-    print(cache)
-    return cache["SHOVEL"]
+    # print(cache)
+    return  tuple([int(i) for i in cache["SHOVEL"]])
 
 def part2(data):
     cache = {}
@@ -25,7 +25,7 @@ def part2(data):
     for fn in data["X"]:
         v = fn(data,cache,set())
         if v != None:
-            return v
+            return tuple([int(i) for i in v])
     # return data["X"][0](data, cache, set())
     while "X" not in cache:
         print(f"got {len(cache)} of {len(data)}")
@@ -127,6 +127,8 @@ def make_unbetween(k,a,b):
         if b_val == None:
             return None
         by,bx = b_val
+        if k == "SWDJVG":
+            print("got via unbetween")
         cache[k] = (2*ay-by),(2*ax-bx)
         return cache[k]
     return unbetween
@@ -158,7 +160,9 @@ def make_between(k,a,b):
         if b_val == None:
             return None
         by,bx = b_val
-        cache[k] = (ay+by)//2,(ax+bx)//2
+        if k == "SWDJVG":
+            print("got via make_between")
+        cache[k] = (ay+by)/2,(ax+bx)/2
         return cache[k]
     return between
 
@@ -179,6 +183,9 @@ def make_from(k, other, dy, dx):
         if val == None:
             return None
         y,x = val
+        if k == "SWDJVG":
+            print([k, other, dy, dx])
+            print("got via make_from")
         cache[k] = y+dy,x+dx
         return cache[k]
     return frm
@@ -190,6 +197,8 @@ def make_is_at(k,y,x):
     return is_at
 
 def make_equals(a,b):
+    if a == "SWDJVG" and b == "GCDP":
+        raise "it's not tho"
     return make_from(a,b, 0, 0)
 
 def to_instruction_map(instructions):
@@ -261,44 +270,47 @@ def to_instruction_map(instructions):
 
             deps_map[other_keys[0]].add( tuple( sorted([key, other_keys[1]]) ))
 
-            add_equiv(sorted([key, other_keys[1]]), other_keys[0], rev_seen, "ub")
+            add_equiv([key, other_keys[1]], other_keys[0], rev_seen, "ub")
             
             if key in equalities_map:
                 for ek in equalities_map[key]:
-                    ok = sorted([ek, other_key[1]])
+                    ok = [ek, other_key[1]]
                     add_equiv(ok, other_keys[0], rev_seen, "ub")
 
                     if other_keys[1] in equalities_map:
                         for ek2 in equalities_map[other_keys[1]]:
-                            ok = sorted([ek, ek2])
+                            ok = [ek, ek2]
                             add_equiv(ok, other_keys[0], rev_seen.union({other_keys[1]}), "ub")
 
 
             if other_keys[1] in equalities_map:
                 for ek2 in equalities_map[other_keys[1]]:
-                    ok = sorted([key, ek2])
+                    ok = [key, ek2]
                     add_equiv(ok, other_keys[0], rev_seen, "ub")
 
             instr_map[other_keys[1]].append( make_unbetween(other_keys[1], key, other_keys[0]) )
 
             deps_map[other_keys[1]].add( tuple( sorted([key, other_keys[0]])))
 
-            add_equiv(sorted([key, other_keys[0]]), other_keys[1], rev_seen, "ub")
+            add_equiv([key, other_keys[0]], other_keys[1], rev_seen, "ub")
+
+            """ This shit was not needed and was causing a bug
             if key in equalities_map:
                 for ek in equalities_map[key]:
-                    ok = sorted([ek, other_key[0]])
+                    ok = [ek, other_key[0]]
                     add_equiv(ok, other_keys[1], rev_seen, "ub")
 
                     if other_keys[0] in equalities_map:
                         for ek2 in equalities_map[other_keys[0]]:
-                            ok = sorted([ek, ek2])
+                            ok = [ek, ek2]
                             add_equiv(ok, other_keys[1], rev_seen.union({other_keys[0]}), "ub")
 
 
             if other_keys[0] in equalities_map:
                 for ek2 in equalities_map[other_keys[0]]:
-                    ok = sorted([key, ek2])
-                    add_equiv(ok, other_keys[1], rev_seen.union({other_keys[0]}), "ub")            
+                    ok = [key, ek2]
+                    add_equiv(ok, other_keys[1], rev_seen.union({other_keys[0]}), "ub")           
+            """
         else:
             parts = line.split(" is ")
             key = parts[0]
@@ -316,6 +328,7 @@ def to_instruction_map(instructions):
             add_equiv(parts[1], key, set(), "offset")
             add_equiv(parts[1].replace("-","#").replace("+","-").replace("#","+").replace(other_key, key), other_key, set(), "offset")
 
+            """ This shit was not needed
             for off_key in rev_map.keys():
                 if "offset" in off_key and off_key.endswith(f"from {key}") and other_key not in rev_map[off_key]:
                     pts = [int(x) for x in off_key[6:].split(" from ")[0].split(",")]
@@ -326,7 +339,7 @@ def to_instruction_map(instructions):
                         line_map[f"{rmk}/{other_key}"] = (pts[0]+offsets[0], pts[1] + offsets[1])
                         deps_map[other_key].add(tuple([rmk]))
                         deps_map[rmk].add(tuple([other_key]))
-
+            """
 
     for i,line in enumerate(instructions):
         if "is between" not in line:
